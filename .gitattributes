@@ -1,0 +1,9 @@
+misisarticle.cls -text
+*.npz binary
+*.pdf binary
+*.csv -text whitespace=cr-at-eol
+*.tex text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+Makefile text eol=lf

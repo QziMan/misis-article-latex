@@ -1,8 +1,7 @@
 LATEX ?= tectonic
-
-.PHONY: all article example dist clean
-
-all: article example
+PYTHON ?= python3
+.PHONY: all article example verify reproduce dist
+all: article
 
 article:
 	mkdir -p build
@@ -12,15 +11,17 @@ example:
 	mkdir -p example/build
 	cd example && $(LATEX) -o build example.tex
 
-# Zip for Overleaf: class, blank template, and docs. The sample article stays out.
-dist: 
-	rm -rf dist
-	mkdir -p dist/misis-article
-	cp misisarticle.cls article.tex README.md LICENSE dist/misis-article/
-	cd dist && zip -r misis-article.zip misis-article
-	rm -rf dist/misis-article
+verify:
+	$(PYTHON) experiment/verify.py
+	$(PYTHON) experiment/check.py
 
-clean:
-	rm -rf build example/build dist
-	rm -f *.aux *.log *.out *.toc *.bbl *.blg *.bcf *.run.xml *.xdv *.synctex.gz *.fls *.fdb_latexmk
-	rm -f article.pdf example/example.pdf
+reproduce:
+	$(PYTHON) experiment/experiment.py
+	$(PYTHON) experiment/selection.py
+	$(PYTHON) experiment/diagnostics.py
+	$(PYTHON) experiment/figures.py
+	$(MAKE) verify
+
+dist:
+	mkdir -p dist
+	$(PYTHON) -m zipfile -c dist/misis-article.zip article.tex misisarticle.cls figures LICENSE
